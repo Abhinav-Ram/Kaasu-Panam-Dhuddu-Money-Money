@@ -86,7 +86,7 @@ export const BOARD_DATA: Property[] = [
     housePrice: 100, 
     mortgage: 70 
   },
-  { id: 'utility_1', name: 'TANGEDCO', type: 'UTILITY', price: 150, mortgage: 75 },
+  { id: 'utility_1', name: 'NOMV', type: 'UTILITY', price: 150, mortgage: 75, description: 'Namma Ooru Minsaara Vaariyam' },
   { 
     id: 'tiruvannamalai', 
     name: 'Tiruvannamalai', 
@@ -202,7 +202,7 @@ export const BOARD_DATA: Property[] = [
     housePrice: 150, 
     mortgage: 130 
   },
-  { id: 'utility_2', name: 'TWAD Board', type: 'UTILITY', price: 150, mortgage: 75 },
+  { id: 'utility_2', name: 'TVTL', type: 'UTILITY', price: 150, mortgage: 75, description: 'Thavicha Vaaikku Thanni Limited' },
   { 
     id: 'trichy', 
     name: 'Tiruchirappalli', 
@@ -282,38 +282,38 @@ export interface Card {
 }
 
 export const CHANCE_CARDS: Card[] = [
-  { text: "Catch the Vaigai Express to 'Vaanga'. Collect Rs.200", action: "MOVE_TO_GO" },
-  { text: "Advance to Tiruppur. If you pass 'Vaanga', collect Rs.200.", action: "MOVE_TO(tiruppur)" },
-  { text: "Advance to Chidambaram. If you pass 'Vaanga', collect Rs.200.", action: "MOVE_TO(chidambaram)" },
-  { text: "Advance token to the nearest Utility. If unowned, you may buy it from the Bank. If owned, throw dice and pay the owner a total 10 (ten) times the amount thrown.", action: "MOVE_TO_NEAREST_UTILITY" },
-  { text: "Advance to the nearest Railway Station. If unowned, you may buy it from the Bank. If owned, pay the owner twice the rent to which they are otherwise entitled.", action: "MOVE_TO_NEAREST_RAILWAY" },
-  { text: "TNEB Refund for over-calculated units. Receive ₹50.", action: "COLLECT(50)" },
-  { text: "Anticipatory Bail: Present this to the Chennai Traffic Police. This card may be kept until needed, traded, or sold.", action: "GET_OUT_OF_JAIL_FREE" },
-  { text: "Your bus is stuck in a traffic jam due to CMRL construction. 'Vaanga' back three spaces.", action: "MOVE_BACK(3)" },
-  { text: "Caught by Chennai Traffic Police. 'Vaanga' directly to Jail. Do not pass 'Vaanga', do not collect Rs. 200.", action: "GO_TO_JAIL" },
-  { text: "Make general repairs on all your property: For each BHK pay Rs.25, For each Villa pay Rs.100.", action: "REPAIRS(25, 100)" },
-  { text: "Take a trip to Chennai Central. If you pass 'Vaanga', collect Rs.200.", action: "MOVE_TO(railway_1)" },
-  { text: "Take a walk on the Marina Beach.", action: "MOVE_TO(marina)" },
-  { text: "Elected as Sangam President. Pay each member Rs.50.", action: "PAY_PLAYERS(50)" },
-  { text: "Real estate appreciation on your OMR plot. Receive ₹150.", action: "COLLECT(150)" }
+  { text: "Train number 12635: Vaigai Express, arriving! Catch it to go to 'Vaanga' and collect ₹200.", action: "MOVE_TO_GO" },
+  { text: "Stop wearing those same five T-shirts forever. Go to Tiruppur. And collect ₹200 if you cross Vaanga.", action: "MOVE_TO(tiruppur)" },
+  { text: "A spiritual dance indeed! Go to Chidambaram and collect ₹200 if you cross Vaanga.", action: "MOVE_TO(chidambaram)" },
+  { text: "Water or electricity? Anyway, you go to the nearest utility. You can buy it from the bank, but please pay rent if someone already owns them. Rent = your dice amount x 10", action: "MOVE_TO_NEAREST_UTILITY" },
+  { text: "Fast! Catch the nearest railway station! You can buy it from the bank, but please pay rent if someone already owns them. Rent = ordinary rent x 2", action: "MOVE_TO_NEAREST_RAILWAY" },
+  { text: "Sorry, Namma Ooru Minsaara Vaariyam (NOMV) overcalculated your units. Collect ₹50 refund from the bank.", action: "COLLECT(50)" },
+  { text: "You got a free bail card! You can have it, and use it when you go to jail. Or sell it!", action: "GET_OUT_OF_JAIL_FREE" },
+  { text: "The infamous 'inconvenient today for a better tomorrow' CMRL sign pushes you back! Go back 3 spaces.", action: "MOVE_BACK(3)" },
+  { text: "Chaiii, sirikira nee? Vaanga to jail! Sorry, if you actually pass Vaanga, still you don't get ₹200.", action: "GO_TO_JAIL" },
+  { text: "It's repair day! Pay ₹25 for every BHK you own and ₹100 for every villa you own. To the bank.", action: "REPAIRS(25, 100)" },
+  { text: "Train number 22625: Chennai to Bangalore double decker express, Arriving on Chennai Central! Catch it, and collect ₹200 if you cross Vaanga.", action: "MOVE_TO(railway_1)" },
+  { text: "Salty breeze, seafood stalls, and hungry cats! Just go to the Marina Beach already.", action: "MOVE_TO(marina)" },
+  { text: "Elected as Varuthappadaadha Vaaliba Sangam Thalaivar! But pay everyone ₹50. Weird, I know.", action: "PAY_PLAYERS(50)" },
+  { text: "They say buildings depreciate over time while land appreciates over time. Well, it's your land on OMR. So take that ₹150 from the bank!", action: "COLLECT(150)" }
 ];
 
 export const COMMUNITY_CHEST_CARDS: Card[] = [
-  { text: "Catch the Vaigai Express to 'Vaanga'. Collect Rs.200", action: "MOVE_TO_GO" },
-  { text: "Error in your favor at State Bank of India. Collect Rs.200.", action: "COLLECT(200)" },
-  { text: "Apollo Hospital consultation fee. Pay ₹50.", action: "PAY(50)" },
-  { text: "Sold shares in a local TNPL-ancillary factory. Receive ₹50.", action: "COLLECT(50)" },
-  { text: "Anticipatory Bail: Present this to the Chennai Traffic Police. This card may be kept until needed, traded, or sold.", action: "GET_OUT_OF_JAIL_FREE" },
-  { text: "Caught by Chennai Traffic Police. 'Vaanga' directly to Jail. Do not pass 'Vaanga', do not collect Rs. 200.", action: "GO_TO_JAIL" },
-  { text: "Grand Opera Night. Margazhi Sabha Season Ticket sales. Collect ₹50 from every player.", action: "COLLECT_FROM_PLAYERS(50)" },
-  { text: "Pongal Festival Bonus received! Collect ₹100.", action: "COLLECT(100)" },
-  { text: "IT Return filed at the Auditor’s office. Collect ₹20.", action: "COLLECT(20)" },
-  { text: "It is your Birthday! Your friends take you for a Biryani treat. Collect ₹10 from every player.", action: "COLLECT_FROM_PLAYERS(10)" },
-  { text: "LIC policy matures. Collect ₹100.", action: "COLLECT(100)" },
-  { text: "Bill from GEM Hospital for spicy food recovery. Pay ₹50.", action: "PAY(50)" },
-  { text: "Donation for LKG admission in a Matriculation school. Pay ₹50.", action: "PAY(50)" },
-  { text: "Received fee for Vastu Consultation. Receive ₹25.", action: "COLLECT(25)" },
-  { text: "The Corporation of Chennai digs up roads for stormwater drains. Pay ₹40 per BHK and ₹115 per Villa.", action: "REPAIRS(40, 115)" },
-  { text: "Won Second Prize in the Jallikattu Festival. Collect Rs.10.", action: "COLLECT(10)" },
-  { text: "Inherit Rs.100 from your Thatha’s estate.", action: "COLLECT(100)" }
+  { text: "Train number 12635: Vaigai Express, arriving! Catch it to go to 'Vaanga' and collect ₹200.", action: "MOVE_TO_GO" },
+  { text: "Oops! State Bank of Tamil Nadu made a mistake. But hey, you can collect ₹200 from the bank.", action: "COLLECT(200)" },
+  { text: "Healthcare, healthcare, healthcare.... you can't avoid. Pay ₹50 to the bank, please.", action: "PAY(50)" },
+  { text: "Namma Ooru Paper Limited (NOPL) shares sold *rocket emojis*! Collect ₹50 from the bank.", action: "COLLECT(50)" },
+  { text: "You got a free bail card! You can have it, and use it when you go to jail. Or sell it!", action: "GET_OUT_OF_JAIL_FREE" },
+  { text: "Chaiii, sirikira nee? Vaanga to jail! Sorry, if you actually pass Vaanga, still you don't get ₹200.", action: "GO_TO_JAIL" },
+  { text: "Watch Ranjani and Gayatri singing Nattakurunji in Parthasarathiswamisabha! I mean, you are the ticket salesman, so please collect ₹50 from every player.", action: "COLLECT_FROM_PLAYERS(50)" },
+  { text: "Unekannapa, Pongal bonus laam vangura! Collect ₹100 from the bank already.", action: "COLLECT(100)" },
+  { text: "Hey, you got a tax return! Auditor is waiting. Collect ₹20. From the bank, of course.", action: "COLLECT(20)" },
+  { text: "Pirandhanaal Nalvaazhthukkal! Make every player gift ₹10 to you.", action: "COLLECT_FROM_PLAYERS(10)" },
+  { text: "You got a call. I don't know, some insurance policy maturation apparently. Just take that ₹100 from the bank already.", action: "COLLECT(100)" },
+  { text: "Could have avoided those extra chilies yesterday. Who will pay ₹50 to the bank for your hospital bills? You only! Pay ₹50 to the bank.", action: "PAY(50)" },
+  { text: "We live in a society, where even LKG admission needs donation... Pay ₹50 to the bank.", action: "PAY(50)" },
+  { text: "Keep scamming people for your Vaasthu consultation! Anyway, get that ₹25 from the bank. Nothing more.", action: "COLLECT(25)" },
+  { text: "This corporation just knows to dig stuff up but not to fix it! Anyway, pay ₹40 for every BHK you own and ₹115 for every villa you own. To the bank.", action: "REPAIRS(40, 115)" },
+  { text: "Oru Cow Adhaavadhu Oru Maadu! Po Po, get your ₹10 from the bank for your Jallikattu second prize.", action: "COLLECT(10)" },
+  { text: "Thatha Paati Blessings = godly blessings! Collect ₹100 from them. Sorry, I mean from the bank.", action: "COLLECT(100)" }
 ];

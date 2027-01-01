@@ -11,8 +11,8 @@ const SpaceIcon = ({ space }: { space: Property }) => {
   if (space.type === 'COMMUNITY_CHEST') return <span className="text-2xl" title="Anjara Petti">🍱</span>;
   if (space.type === 'CHANCE') return <span className="text-2xl" title="Nalla Naal">📅</span>;
   if (space.id === 'jail' || space.id === 'go_to_jail') return <span className="text-2xl" title="Jail">⛓️</span>;
-  if (space.id === 'utility_1') return <span className="text-2xl" title="TANGEDCO">⚡</span>;
-  if (space.id === 'utility_2') return <span className="text-2xl" title="TWAD Board">💧</span>;
+  if (space.id === 'utility_1') return <span className="text-2xl" title="Namma Ooru Minsaara Vaariyam (NOMV)">⚡</span>;
+  if (space.id === 'utility_2') return <span className="text-2xl" title="Thavicha Vaaikku Thanni Limited (TVTL)">💧</span>;
   if (space.id === 'free_parking') return <span className="text-2xl" title="Ooty Holiday">🏔️</span>;
   if (space.type === 'RAILWAY') return <span className="text-2xl" title="Railway">🚂</span>;
   return null;

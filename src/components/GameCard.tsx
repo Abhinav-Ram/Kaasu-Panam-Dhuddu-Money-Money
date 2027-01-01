@@ -139,6 +139,7 @@ export const UtilityCard = ({ property }: { property: Property }) => {
         <div className="flex flex-col items-center mb-6">
           <Zap size={48} className="mb-2" />
           <h3 className="font-serif italic font-bold text-xl text-center uppercase">{property.name}</h3>
+          {property.description && <p className="text-[11px] text-center opacity-70">{property.description}</p>}
         </div>
         <div className="flex-1 text-[11px] leading-relaxed opacity-80">
           <p>If one "Utility" is owned, rent is 4 times amount shown on dice.</p>
