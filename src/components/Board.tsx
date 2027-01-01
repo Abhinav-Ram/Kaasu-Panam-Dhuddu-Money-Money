@@ -98,7 +98,7 @@ function BoardSpace({ space, index, players, propertyState, onSquareClick }: Boa
           {space.name}
         </span>
         
-        {/* Card Deck Visual for Chance/CC */}
+        {/* Card Deck Visual for Nalla Naal/Anjara Petti */}
         <SpaceIcon space={space} />
 
         {space.price && (

@@ -538,7 +538,7 @@ export default function App() {
                 </div>
                 <div className="p-6 border border-black/10 bg-slate-50 space-y-4">
                   <h3 className="font-bold uppercase tracking-widest text-xs">Scenario 5: Nalla Naal</h3>
-                  <p className="text-xs opacity-60">Player lands on Chance square. Prompt to draw card.</p>
+                  <p className="text-xs opacity-60">Player lands on Nalla Naal square. Prompt to draw card.</p>
                   <button 
                     onClick={() => loadScenario('nalla_naal')}
                     className="px-4 py-2 bg-black text-white text-[10px] font-bold uppercase tracking-widest"
@@ -548,7 +548,7 @@ export default function App() {
                 </div>
                 <div className="p-6 border border-black/10 bg-slate-50 space-y-4">
                   <h3 className="font-bold uppercase tracking-widest text-xs">Scenario 6: Anjara Petti</h3>
-                  <p className="text-xs opacity-60">Player lands on Community Chest square. Prompt to draw card.</p>
+                  <p className="text-xs opacity-60">Player lands on Anjara Petti square. Prompt to draw card.</p>
                   <button 
                     onClick={() => loadScenario('anjara_petti')}
                     className="px-4 py-2 bg-black text-white text-[10px] font-bold uppercase tracking-widest"
@@ -603,7 +603,7 @@ export default function App() {
       </main>
 
       <footer className="max-w-7xl mx-auto mt-24 pt-8 border-t border-[#141414] opacity-40 text-[10px] uppercase tracking-widest flex justify-between">
-        <div>Tamil Nadu Edition</div>
+        <div>Kaasu, Panam, Dhuddu, Money Money!</div>
         <div>Step 6: Digital Economy</div>
       </footer>
     </div>

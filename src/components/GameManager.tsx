@@ -330,12 +330,12 @@ export const GameManager: React.FC<GameManagerProps> = ({ initialState, onReset,
     const space = BOARD_DATA[newPos];
     const propState = propertyStates[space.id];
 
-    // Handle Free Parking
+    // Handle Ooty Holiday
     if (space.id === 'free_parking') {
       addNotification(player.id, {
         appId: 'assets',
         title: 'Happy Holidays!',
-        message: 'You landed on Free Parking. Enjoy your vacation!',
+        message: 'You landed on Ooty Holiday. Enjoy your vacation!',
         type: 'info'
       });
     }

@@ -5,7 +5,7 @@ A digital version of a Monopoly-themed game set in **Tamil Nadu**, featuring loc
 ## 🚀 Features
 
 - **Tamil Nadu Theme**: Properties like Marina Beach, Boat Club, Kancheepuram, and Thanjavur.
-- **Local Flavor**: Chance and Community Chest cards inspired by local events (Nalla Naal, Anjara Petti).
+- **Local Flavor**: Nalla Naal and Anjara Petti cards inspired by local events.
 - **Digital Banking**: Integrated bank and player management.
 - **Responsive Design**: Built with React and Tailwind CSS for a smooth experience.
 - **Interactive Board**: Fully functional digital board with token movements.
