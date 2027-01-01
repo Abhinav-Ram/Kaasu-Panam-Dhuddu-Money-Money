@@ -292,7 +292,7 @@ export const CHANCE_CARDS: Card[] = [
   { text: "The infamous 'inconvenient today for a better tomorrow' CMRL sign pushes you back! Go back 3 spaces.", action: "MOVE_BACK(3)" },
   { text: "Chaiii, sirikira nee? Vaanga to jail! Sorry, if you actually pass Vaanga, still you don't get ₹200.", action: "GO_TO_JAIL" },
   { text: "It's repair day! Pay ₹25 for every BHK you own and ₹100 for every villa you own. To the bank.", action: "REPAIRS(25, 100)" },
-  { text: "Train number 22625: Chennai to Bangalore double decker express, Arriving on Chennai Central! Catch it, and collect ₹200 if you cross Vaanga.", action: "MOVE_TO(railway_1)" },
+  { text: "Train number 22625: Chennai to Bangalore double decker express, arriving at Chennai Central! Catch it, and collect ₹200 if you cross Vaanga.", action: "MOVE_TO(railway_1)" },
   { text: "Salty breeze, seafood stalls, and hungry cats! Just go to the Marina Beach already.", action: "MOVE_TO(marina)" },
   { text: "Elected as Varuthappadaadha Vaaliba Sangam Thalaivar! But pay everyone ₹50. Weird, I know.", action: "PAY_PLAYERS(50)" },
   { text: "They say buildings depreciate over time while land appreciates over time. Well, it's your land on OMR. So take that ₹150 from the bank!", action: "COLLECT(150)" }

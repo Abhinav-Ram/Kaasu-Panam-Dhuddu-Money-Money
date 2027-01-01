@@ -74,7 +74,7 @@ export const Phone = ({ player, players, notifications, propertyStates, onUpdate
     if (notifs.length === 0) return null;
     
     // RED: Mandatory payments (Rent, Taxes, Fines)
-    if (notifs.some(n => n.type === 'payment' && n.appId === 'tnpay' && (n.data?.amount || 0) < 0)) return '#ef4444';
+    if (notifs.some(n => n.type === 'payment' && n.appId === 'tnpay')) return '#ef4444';
     
     // BLACK: Jail related
     if (notifs.some(n => n.appId === 'jail')) return '#000000';
@@ -968,10 +968,10 @@ export const Phone = ({ player, players, notifications, propertyStates, onUpdate
       <div className="w-full h-full bg-[#f0f0f0] rounded-[2.2rem] overflow-hidden relative flex flex-col">
         {/* Status Bar / Pull-down handle */}
         <div 
-          className="h-8 px-6 flex justify-between items-center text-[10px] font-bold opacity-40 pt-2 cursor-pointer hover:bg-black/5 transition-colors group"
+          className="h-8 px-6 flex justify-between items-center text-[10px] font-bold pt-2 cursor-pointer hover:bg-black/5 transition-colors group"
           onClick={() => setShowNotificationCenter(true)}
         >
-          <span>{new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span>
+          <span className="opacity-40">{new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span>
           <div className="flex gap-1 items-center">
             {notifications.length > 0 && (
               <motion.div 
@@ -981,8 +981,8 @@ export const Phone = ({ player, players, notifications, propertyStates, onUpdate
                 style={{ backgroundColor: getNotificationPriorityColor(notifications) || 'transparent' }}
               />
             )}
-            <div className="w-3 h-3 bg-black rounded-full scale-50" />
-            <div className="w-3 h-3 bg-black rounded-full scale-50" />
+            <div className="w-3 h-3 bg-black rounded-full scale-50 opacity-40" />
+            <div className="w-3 h-3 bg-black rounded-full scale-50 opacity-40" />
           </div>
           {/* Subtle pull handle indicator */}
           <div className="absolute top-1 left-1/2 -translate-x-1/2 w-8 h-1 bg-black/10 rounded-full group-hover:bg-black/20 transition-colors" />
@@ -1023,7 +1023,7 @@ export const Phone = ({ player, players, notifications, propertyStates, onUpdate
                       >
                         <div className="flex items-start gap-3">
                           <div className={`w-10 h-10 rounded-xl flex items-center justify-center text-white shrink-0 ${
-                            notif.type === 'payment' && notif.appId === 'tnpay' && (notif.data?.amount || 0) < 0 ? 'bg-red-600' : 
+                            notif.type === 'payment' && notif.appId === 'tnpay' ? 'bg-red-600' : 
                             notif.appId === 'jail' ? 'bg-black' :
                             notif.appId === 'assets' && notif.type === 'payment' ? 'bg-blue-600' :
                             'bg-emerald-600'

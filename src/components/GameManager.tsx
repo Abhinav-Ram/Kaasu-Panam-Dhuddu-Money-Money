@@ -337,14 +337,14 @@ export const GameManager: React.FC<GameManagerProps> = ({ initialState, onReset,
     player.position = newPos;
     player.lastRoll = roll;
 
-    // Handle passing GO
+    // Handle passing Vaanga
     if (newPos < oldPos && total > 0) { // Only if moving forward
       player.money += 200;
       setBankCash(prev => prev - 200);
       addNotification(player.id, {
         appId: 'tnpay',
         title: 'TN State Bank',
-        message: 'Salary Credited: ₹200 for passing GO!',
+        message: 'Salary Credited: ₹200 for passing Vaanga!',
         type: 'info'
       });
     }
@@ -516,7 +516,7 @@ export const GameManager: React.FC<GameManagerProps> = ({ initialState, onReset,
       addNotification(player.id, {
         appId: 'tnpay',
         title: 'Payment Received',
-        message: `${card.text}: ₹${amount}`,
+        message: card.text,
         type: 'info'
       });
     } else if (action.startsWith('PAY(')) {
@@ -524,7 +524,7 @@ export const GameManager: React.FC<GameManagerProps> = ({ initialState, onReset,
       addNotification(player.id, {
         appId: 'tnpay',
         title: 'Payment Request',
-        message: `${card.text}: ₹${amount}`,
+        message: card.text,
         type: 'payment',
         data: { amount: -amount, recipientId: 'bank' }
       });
@@ -544,7 +544,7 @@ export const GameManager: React.FC<GameManagerProps> = ({ initialState, onReset,
       addNotification(player.id, {
         appId: 'tnpay',
         title: 'Payment to Players',
-        message: `${card.text}: ₹${amount} to each`,
+        message: card.text,
         type: 'payment',
         data: { amount: -amount, recipientId: 'all' }
       });
@@ -892,7 +892,7 @@ export const GameManager: React.FC<GameManagerProps> = ({ initialState, onReset,
 
   const getNotificationPriorityColor = (notifs: GameNotification[]) => {
     if (notifs.length === 0) return null;
-    if (notifs.some(n => n.type === 'payment' && n.appId === 'tnpay' && (n.data?.amount || 0) < 0)) return '#ef4444';
+    if (notifs.some(n => n.type === 'payment' && n.appId === 'tnpay')) return '#ef4444';
     if (notifs.some(n => n.appId === 'jail')) return '#000000';
     if (notifs.some(n => n.appId === 'assets' && n.type === 'payment')) return '#3b82f6';
     return '#22c55e';

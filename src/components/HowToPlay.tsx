@@ -72,7 +72,7 @@ export const HowToPlay: React.FC = () => {
       </div>
 
       <div className="pt-8 border-t border-black/10 text-center">
-        <p className="text-[10px] uppercase tracking-[0.5em] opacity-30">Kaasu, Panam, Dhuddu, Money Money! &copy; 2026</p>
+        <p className="text-[10px] uppercase tracking-[0.5em] opacity-30">Kaasu, Panam, Dhuddu, Money Money! &copy; {new Date().getFullYear()}</p>
       </div>
     </div>
   );

@@ -99,7 +99,7 @@ export const convertExportToSaveData = (data: any): SaveData => {
       pin: pData.pin || '1234',
       token: pData.token || TOKENS[i % TOKENS.length],
       position: pData.pos || 0,
-      money: pData.bal || 1500,
+      money: pData.bal ?? 1500,
       properties: pData.properties || properties,
       getOutOfJailFreeCards: pData.getOutOfJailFreeCards || Array(pData.bail_cards || 0).fill('CHANCE'),
       isJailed: pData.isJailed !== undefined ? pData.isJailed : (pData.jail || 0) > 0,

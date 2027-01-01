@@ -140,7 +140,7 @@ export const AntiCrash: React.FC = () => {
               </div>
 
               <div className="p-4 bg-amber-50 border border-amber-200 text-amber-900 text-xs italic">
-                Tip: You can copy this JSON and use the "Load Game" option in the "Play Game" tab to restore this session if the app crashes.
+                Tip: To restore this session, use "Load Game from Anti-Crash" in the "Play Game" menu. You can also copy this JSON into a file as a backup.
               </div>
             </div>
           ) : (

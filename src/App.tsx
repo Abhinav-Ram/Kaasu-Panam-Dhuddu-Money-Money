@@ -16,6 +16,7 @@ import { AntiCrash } from './components/AntiCrash';
 
 import { ManualLoadForm } from './components/ManualLoadForm';
 import { PinResetForm } from './components/PinResetForm';
+import { PlayGameMenu } from './components/PlayGameMenu';
 
 const MOCK_PLAYERS: Player[] = [
   {
@@ -81,12 +82,13 @@ const createScenario = (data: Partial<SaveData>): SaveData => {
 export default function App() {
   const [view, setView] = useState<'board' | 'game' | 'testlab' | 'help' | 'anticrash'>('board');
   const [activeScenario, setActiveScenario] = useState<SaveData | null>(null);
-  const [showLoadOptions, setShowLoadOptions] = useState(false);
   const [showManualForm, setShowManualForm] = useState(false);
   const [pendingLoadData, setPendingLoadData] = useState<SaveData | null>(null);
   const [selectedSquareId, setSelectedSquareId] = useState<string | null>(null);
   const [showCardListDashboard, setShowCardListDashboard] = useState<{ title: string; cards: any[]; type: 'CHANCE' | 'COMMUNITY_CHEST' } | null>(null);
   const [isTestLabMode, setIsTestLabMode] = useState(false);
+  const [pendingIsTestLab, setPendingIsTestLab] = useState(false);
+  const [gameId, setGameId] = useState(0); // Changes only when a game is started or loaded
 
   useEffect(() => {
     const handleBeforeUnload = (e: BeforeUnloadEvent) => {
@@ -257,16 +259,7 @@ export default function App() {
     const reader = new FileReader();
     reader.onload = (event) => {
       try {
-        const rawData = JSON.parse(event.target?.result as string);
-        let data = rawData;
-        
-        // Check if it's the export format (has session and players as object)
-        if (rawData.session && rawData.players && !Array.isArray(rawData.players)) {
-          data = convertExportToSaveData(rawData);
-        }
-        
-        setPendingLoadData(data);
-        setShowLoadOptions(false);
+        loadSaveData(JSON.parse(event.target?.result as string));
       } catch (err) {
         alert("Invalid save file format! " + (err instanceof Error ? err.message : ''));
       }
@@ -274,20 +267,43 @@ export default function App() {
     reader.readAsText(file);
   };
 
-  const handleManualLoad = (data: SaveData) => {
+  // Accepts both the export format (session, and players as an object) and plain save data
+  const loadSaveData = (rawData: any) => {
+    const isExportFormat = rawData.session && rawData.players && !Array.isArray(rawData.players);
+    setPendingIsTestLab(false);
+    setPendingLoadData(isExportFormat ? convertExportToSaveData(rawData) : rawData);
+  };
+
+  const handleLoadAntiCrash = () => {
+    try {
+      loadSaveData(JSON.parse(localStorage.getItem('kpdmm_latest_game') || ''));
+    } catch (err) {
+      alert("Couldn't load the Anti-Crash save! " + (err instanceof Error ? err.message : ''));
+    }
+  };
+
+  const startNewGame = () => {
+    setActiveScenario(null);
     setIsTestLabMode(false);
+    setGameId(id => id + 1);
+    setView('game');
+  };
+
+  const handleManualLoad = (data: SaveData) => {
+    setPendingIsTestLab(false);
     setPendingLoadData(data);
     setShowManualForm(false);
-    setShowLoadOptions(false);
   };
 
   const loadScenario = (key: string) => {
-    setIsTestLabMode(true);
+    setPendingIsTestLab(true);
     setPendingLoadData(scenarios[key]);
   };
 
   const handlePinResetComplete = (updatedData: SaveData) => {
     setActiveScenario(updatedData);
+    setIsTestLabMode(pendingIsTestLab);
+    setGameId(id => id + 1);
     setPendingLoadData(null);
     setView('game');
   };
@@ -300,51 +316,15 @@ export default function App() {
           <p className="text-sm uppercase tracking-widest opacity-60">Anjaan padathukku anju ticket-u irukku, variyaa?</p>
         </div>
         <div className="flex flex-wrap gap-2">
-          <div className="relative">
-            <button 
-              onClick={() => setShowLoadOptions(!showLoadOptions)}
-              className={`flex items-center gap-2 px-4 py-2 border border-black rounded-sm transition-colors ${view === 'game' && !activeScenario && !isTestLabMode ? 'bg-black text-white' : 'hover:bg-black/5'}`}
-            >
-              <Sparkles size={18} />
-              <span>Play Game</span>
-            </button>
-            
-            {showLoadOptions && (
-              <div className="absolute top-full right-0 mt-2 w-64 bg-white border-2 border-black shadow-2xl z-[200] p-4 space-y-3">
-                <button 
-                  onClick={() => { 
-                    setView('game'); 
-                    setActiveScenario(null); 
-                    setShowLoadOptions(false); 
-                    setIsTestLabMode(false);
-                  }}
-                  className="w-full text-left p-2 hover:bg-black/5 font-bold text-xs uppercase tracking-widest border-b border-black/10"
-                >
-                  New Game
-                </button>
-                <div className="space-y-1">
-                  <p className="text-[10px] font-bold opacity-40 uppercase">Load from File</p>
-                  <input 
-                    type="file" 
-                    accept=".json"
-                    onChange={handleFileUpload}
-                    className="text-[10px] w-full"
-                  />
-                </div>
-                <div className="space-y-1">
-                  <p className="text-[10px] font-bold opacity-40 uppercase">Manual Setup</p>
-                  <button 
-                    onClick={() => { setShowManualForm(true); setShowLoadOptions(false); }}
-                    className="w-full py-2 bg-black text-white text-[10px] font-bold uppercase tracking-widest"
-                  >
-                    Open Setup Form
-                  </button>
-                </div>
-              </div>
-            )}
-          </div>
+          <PlayGameMenu
+            isActive={view === 'game' && !isTestLabMode}
+            onNewGame={startNewGame}
+            onLoadAntiCrash={handleLoadAntiCrash}
+            onLoadFile={handleFileUpload}
+            onManualSetup={() => setShowManualForm(true)}
+          />
           <button 
-            onClick={() => { setView('testlab'); setShowLoadOptions(false); }}
+            onClick={() => setView('testlab')}
             className={`flex items-center gap-2 px-4 py-2 border border-black rounded-sm transition-colors ${view === 'testlab' ? 'bg-black text-white' : 'hover:bg-black/5'}`}
           >
             <LayoutGrid size={18} />
@@ -394,10 +374,10 @@ export default function App() {
         )}
         {view === 'game' && (
           <GameManager 
-            key={activeScenario ? `scenario-${activeScenario.players.length}-${activeScenario.status}-${activeScenario.currentPlayerIndex}-${Date.now()}` : 'new-game'} 
+            key={gameId}
             initialState={activeScenario} 
             isTestLab={isTestLabMode}
-            onReset={() => { setView('game'); setActiveScenario(null); setShowLoadOptions(false); setIsTestLabMode(false); }}
+            onReset={startNewGame}
           />
         )}
         {view === 'board' && (
@@ -517,8 +497,8 @@ export default function App() {
                   </button>
                 </div>
                 <div className="p-6 border border-black/10 bg-slate-50 space-y-4">
-                  <h3 className="font-bold uppercase tracking-widest text-xs">Scenario 3: Passing GO</h3>
-                  <p className="text-xs opacity-60">Player passes GO. Bank autosends ₹200 to their account.</p>
+                  <h3 className="font-bold uppercase tracking-widest text-xs">Scenario 3: Passing Vaanga</h3>
+                  <p className="text-xs opacity-60">Player passes Vaanga. Bank autosends ₹200 to their account.</p>
                   <button 
                     onClick={() => loadScenario('passGo')}
                     className="px-4 py-2 bg-black text-white text-[10px] font-bold uppercase tracking-widest"
@@ -604,7 +584,7 @@ export default function App() {
 
       <footer className="max-w-7xl mx-auto mt-24 pt-8 border-t border-[#141414] opacity-40 text-[10px] uppercase tracking-widest flex justify-between">
         <div>Kaasu, Panam, Dhuddu, Money Money!</div>
-        <div>Step 6: Digital Economy</div>
+        <div>&copy; {new Date().getFullYear()} Abhinav Ramalingam</div>
       </footer>
     </div>
   );
