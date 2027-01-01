@@ -213,6 +213,21 @@ export const GameManager: React.FC<GameManagerProps> = ({ initialState, onReset,
     setMessage("Roll the dice to decide the playing order!");
   };
 
+  // Going to jail ends the turn and clears the doubles streak
+  const endRolling = () => {
+    setDoublesCount(0);
+    setHasRolled(true);
+  };
+
+  const movePlayerToJail = (playerId: string) => {
+    setPlayers(prev => prev.map(p => p.id === playerId ? { ...p, position: 10, isJailed: true, jailTurns: 0 } : p));
+  };
+
+  const sendToJail = (playerId: string) => {
+    movePlayerToJail(playerId);
+    endRolling();
+  };
+
   const rollDice = () => {
     if (hasRolled && status === 'playing' && doublesCount === 0) {
       alert("You have already rolled this turn!");
@@ -241,23 +256,31 @@ export const GameManager: React.FC<GameManagerProps> = ({ initialState, onReset,
         if (player.isJailed) {
           if (isDoubles) {
             setMessage(`${player.name} rolled doubles and is free!`);
-            setPlayers(prev => prev.map(p => p.id === player.id ? { ...p, isJailed: false, jailTurns: 0 } : p));
-            handleMove(d1 + d2, 1, undefined, [d1, d2]);
+            handleMove(d1 + d2, 1, undefined, [d1, d2], { isJailed: false, jailTurns: 0 });
             setHasRolled(true); // Turn ends after moving out of jail with doubles
           } else {
             const newTurns = player.jailTurns + 1;
             if (newTurns >= 3) {
-              const paid = handleUpdateMoney(player.id, -200, 'bank');
-              if (paid) {
-                setMessage(`${player.name} spent 3 turns in jail. Paid ₹200 and is free!`);
-                setPlayers(prev => prev.map(p => p.id === player.id ? { ...p, isJailed: false, jailTurns: 0 } : p));
-                handleMove(d1 + d2, 1, undefined, [d1, d2]);
-                setHasRolled(true);
+              // Third miss: must pay ₹200, leave jail and move by this roll
+              const canPay = player.money >= 200;
+              if (canPay) {
+                setBankCash(prev => prev + 200);
               } else {
-                setMessage(`${player.name} must pay ₹200 to leave jail, but has insufficient funds! Liquidate assets or declare bankruptcy.`);
-                setPlayers(prev => prev.map(p => p.id === player.id ? { ...p, jailTurns: 3 } : p));
-                setHasRolled(true);
+                // Short of cash: owes the fine, so the turn can't end until it's paid (or bankruptcy)
+                addNotification(player.id, {
+                  appId: 'tnpay',
+                  title: 'Jail Fine',
+                  message: 'PAY JAIL FINE: ₹200',
+                  type: 'payment',
+                  data: { amount: -200, recipientId: 'bank' }
+                });
               }
+              handleMove(d1 + d2, 1, undefined, [d1, d2], {
+                isJailed: false,
+                jailTurns: 0,
+                money: canPay ? player.money - 200 : player.money
+              });
+              setHasRolled(true);
             } else {
               setMessage(`${player.name} is still in jail (${newTurns}/3 turns).`);
               setPlayers(prev => prev.map(p => p.id === player.id ? { ...p, jailTurns: newTurns } : p));
@@ -269,19 +292,17 @@ export const GameManager: React.FC<GameManagerProps> = ({ initialState, onReset,
             const nextDoublesCount = doublesCount + 1;
             if (nextDoublesCount === 3) {
               setMessage("THREE DOUBLES! Go to Jail!");
-              setPlayers(prev => prev.map(p => p.id === player.id ? { ...p, isJailed: true, position: 10, jailTurns: 0 } : p));
-              setDoublesCount(0);
-              setHasRolled(true);
+              sendToJail(player.id);
             } else {
               setMessage(`DOUBLES! Roll again! (${nextDoublesCount}/3)`);
               setDoublesCount(nextDoublesCount);
+              setHasRolled(false); // Can roll again, unless the move sends them to jail
               handleMove(d1 + d2, 1, undefined, [d1, d2]);
-              setHasRolled(false); // Can roll again
             }
           } else {
             setDoublesCount(0);
-            handleMove(d1 + d2, 1, undefined, [d1, d2]);
             setHasRolled(true);
+            handleMove(d1 + d2, 1, undefined, [d1, d2]);
           }
         }
       }
@@ -305,9 +326,10 @@ export const GameManager: React.FC<GameManagerProps> = ({ initialState, onReset,
     }
   };
 
-  const handleMove = (total: number, rentMultiplier: number = 1, utilityMultiplier?: number, currentDice?: [number, number]) => {
+  const handleMove = (total: number, rentMultiplier: number = 1, utilityMultiplier?: number, currentDice?: [number, number], playerUpdates: Partial<Player> = {}) => {
     const updatedPlayers = [...players];
-    const player = updatedPlayers[currentPlayerIndex];
+    const player = { ...updatedPlayers[currentPlayerIndex], ...playerUpdates };
+    updatedPlayers[currentPlayerIndex] = player;
     const oldPos = player.position;
     const newPos = (oldPos + total + 40) % 40;
     
@@ -421,13 +443,19 @@ export const GameManager: React.FC<GameManagerProps> = ({ initialState, onReset,
     setMessage(`${player.name} moved to ${space.name}.`);
 
     if (space.type === 'GO_TO_JAIL') {
+      endRolling(); // No extra roll while the token waits to be moved to jail
       setTimeout(() => {
-        setPlayers(prev => prev.map(p => p.id === player.id ? { ...p, position: 10, isJailed: true, jailTurns: 0 } : p));
+        movePlayerToJail(player.id);
         setMessage(`${player.name} was sent to Jail!`);
-        setHasRolled(true);
       }, 1500);
     }
   };
+
+  // Puts the bail card at the bottom, keeping only one copy (older saves may hold extras)
+  const returnBailCard = (deck: CardData[], allCards: CardData[]): CardData[] => [
+    ...deck.filter(c => c.action !== 'GET_OUT_OF_JAIL_FREE'),
+    allCards.find(c => c.action === 'GET_OUT_OF_JAIL_FREE')!
+  ];
 
   const handleDrawCard = (type: 'CHANCE' | 'COMMUNITY_CHEST') => {
     if (waitingForDraw !== type) return;
@@ -437,11 +465,13 @@ export const GameManager: React.FC<GameManagerProps> = ({ initialState, onReset,
     setDrawnCard({ card, type });
     setWaitingForDraw(null);
 
-    // Rotate deck
+    // Move the card to the bottom, except a bail card, which the player keeps until it's used
+    const isBailCard = card.action === 'GET_OUT_OF_JAIL_FREE';
+    const takeTopCard = (prev: CardData[]) => isBailCard ? prev.slice(1) : [...prev.slice(1), prev[0]];
     if (type === 'CHANCE') {
-      setChanceDeck(prev => [...prev.slice(1), prev[0]]);
+      setChanceDeck(takeTopCard);
     } else {
-      setCommunityChestDeck(prev => [...prev.slice(1), prev[0]]);
+      setCommunityChestDeck(takeTopCard);
     }
 
     // Process card action
@@ -478,7 +508,7 @@ export const GameManager: React.FC<GameManagerProps> = ({ initialState, onReset,
       });
       handleMove((nearest - player.position + 40) % 40, 2, undefined, player.lastRoll);
     } else if (action === 'GO_TO_JAIL') {
-      setPlayers(prev => prev.map(p => p.id === player.id ? { ...p, position: 10, isJailed: true, jailTurns: 0 } : p));
+      sendToJail(player.id);
       setMessage(`${player.name} was caught by police and sent to Jail!`);
     } else if (action.startsWith('COLLECT(')) {
       const amount = parseInt(action.match(/\((.*?)\)/)?.[1] || '0');
@@ -718,11 +748,8 @@ export const GameManager: React.FC<GameManagerProps> = ({ initialState, onReset,
         });
         // Return cards to deck
         bankruptPlayer.getOutOfJailFreeCards.forEach(source => {
-          const card = (source === 'CHANCE' ? CHANCE_CARDS : COMMUNITY_CHEST_CARDS).find(c => c.action === 'GET_OUT_OF_JAIL_FREE');
-          if (card) {
-            if (source === 'CHANCE') nextChanceDeck.push(card);
-            else nextCommunityChestDeck.push(card);
-          }
+          if (source === 'CHANCE') nextChanceDeck = returnBailCard(nextChanceDeck, CHANCE_CARDS);
+          else nextCommunityChestDeck = returnBailCard(nextCommunityChestDeck, COMMUNITY_CHEST_CARDS);
         });
       } else {
         // Transfer to another player
@@ -892,9 +919,9 @@ export const GameManager: React.FC<GameManagerProps> = ({ initialState, onReset,
         
         // Return card to deck
         if (source === 'CHANCE') {
-          setChanceDeck(prev => [...prev, CHANCE_CARDS.find(c => c.action === 'GET_OUT_OF_JAIL_FREE')!]);
+          setChanceDeck(prev => returnBailCard(prev, CHANCE_CARDS));
         } else {
-          setCommunityChestDeck(prev => [...prev, COMMUNITY_CHEST_CARDS.find(c => c.action === 'GET_OUT_OF_JAIL_FREE')!]);
+          setCommunityChestDeck(prev => returnBailCard(prev, COMMUNITY_CHEST_CARDS));
         }
         setMessage(`${player.name} used a Bail card and is free!`);
       }
