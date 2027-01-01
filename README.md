@@ -1,6 +1,6 @@
 # Kaasu, Panam, Dhuddu, Money Money! 💰
 
-A digital version of the classic Monopoly game themed around **Tamil Nadu**, featuring local landmarks, railway stations, and utilities.
+A digital version of a Monopoly-themed game set in **Tamil Nadu**, featuring local landmarks, railway stations, and utilities. This is a fan project, not affiliated with or endorsed by Hasbro.
 
 ## 🚀 Features
 
@@ -35,21 +35,13 @@ If you have downloaded this project as a ZIP file, follow these steps to get it 
    npm install
    ```
 
-4. **Set Up Environment Variables**:
-   - Create a `.env` file in the root directory.
-   - You can copy the contents from `.env.example`:
-     ```bash
-     cp .env.example .env
-     ```
-   - Add your `GEMINI_API_KEY` if you plan to use AI features.
-
-5. **Run the Development Server**:
+4. **Run the Development Server**:
    Start the app locally:
    ```bash
    npm run dev
    ```
 
-6. **Open the App**:
+5. **Open the App**:
    Once the server starts, open your browser and navigate to:
    `http://localhost:3000`
 
