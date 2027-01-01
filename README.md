@@ -64,7 +64,7 @@ The output will be in the `dist/` folder, which can be served by any static web 
 
 ## 📜 License
 
-This project is for educational and entertainment purposes.
+Licensed under the [MIT License](LICENSE).
 
 ---
 *Made with ❤️ for Tamil Nadu.*
