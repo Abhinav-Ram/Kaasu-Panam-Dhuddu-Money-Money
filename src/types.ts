@@ -58,6 +58,7 @@ export interface GameNotification {
     amount?: number;
     recipientId?: string; // 'bank' or player ID
     propertyId?: string;
+    bailCard?: boolean; // Offer to sell a bail card
   };
   timestamp: number;
 }

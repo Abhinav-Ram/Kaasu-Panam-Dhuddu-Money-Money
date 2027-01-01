@@ -611,7 +611,7 @@ export const GameManager: React.FC<GameManagerProps> = ({ initialState, onReset,
     return cash + propertyValue + buildingValue;
   };
 
-  const handleUpdateMoney = (playerId: string, amount: number, recipientId: string, propertyId?: string): boolean => {
+  const handleUpdateMoney = (playerId: string, amount: number, recipientId: string, propertyId?: string, isBailCard: boolean = false): boolean => {
     const absAmount = Math.abs(amount);
     
     // 1. Calculate all changes locally
@@ -625,9 +625,21 @@ export const GameManager: React.FC<GameManagerProps> = ({ initialState, onReset,
     const player = updatedPlayers[pIdx];
 
     // Check if player has enough money for voluntary payments
-    // If it's a property purchase (propertyId exists and recipient is bank), it's voluntary
-    const isVoluntary = !!propertyId && recipientId === 'bank';
+    // Buying a property (propertyId exists) or a bail card is voluntary
+    const isVoluntary = !!propertyId || isBailCard;
     if (isVoluntary && amount < 0 && player.money < absAmount) {
+      return false;
+    }
+
+    // The seller may have sold the property after making this offer
+    if (propertyId && recipientId !== 'bank' && !updatedPlayers.find(p => p.id === recipientId)?.properties.includes(propertyId)) {
+      alert("The seller no longer owns this property!");
+      return false;
+    }
+
+    // Same for a bail card that was used or sold since
+    if (isBailCard && !updatedPlayers.find(p => p.id === recipientId)?.getOutOfJailFreeCards.length) {
+      alert("The seller no longer has a bail card!");
       return false;
     }
 
@@ -651,6 +663,13 @@ export const GameManager: React.FC<GameManagerProps> = ({ initialState, onReset,
           if (rIdx !== -1) {
             updatedPlayers[rIdx] = { ...updatedPlayers[rIdx], money: updatedPlayers[rIdx].money + absAmount };
             
+            // Hand the bail card from the seller to the buyer
+            if (isBailCard) {
+              const [card, ...remainingCards] = updatedPlayers[rIdx].getOutOfJailFreeCards;
+              updatedPlayers[rIdx] = { ...updatedPlayers[rIdx], getOutOfJailFreeCards: remainingCards };
+              updatedPlayers[pIdx] = { ...updatedPlayers[pIdx], getOutOfJailFreeCards: [...updatedPlayers[pIdx].getOutOfJailFreeCards, card] };
+            }
+
             // Handle property transfer if propertyId is provided
             if (propertyId) {
               // Transfer from recipient (seller) to player (buyer)
@@ -901,7 +920,7 @@ export const GameManager: React.FC<GameManagerProps> = ({ initialState, onReset,
     setMessage(`Turn passed to the next player.`);
   };
 
-  const handleAssetAction = (playerId: string, action: 'BUY_BUILDING' | 'SELL_BUILDING' | 'MORTGAGE' | 'UNMORTGAGE' | 'SELL_PROPERTY' | 'USE_BAIL_CARD' | 'PAY_JAIL_BAIL', propertyId: string, level?: number, recipientId: string = 'bank') => {
+  const handleAssetAction = (playerId: string, action: 'BUY_BUILDING' | 'SELL_BUILDING' | 'MORTGAGE' | 'UNMORTGAGE' | 'SELL_PROPERTY' | 'USE_BAIL_CARD' | 'PAY_JAIL_BAIL' | 'SELL_BAIL_CARD', propertyId: string, level?: number, recipientId: string = 'bank', price?: number) => {
     const player = players.find(p => p.id === playerId);
     const prop = BOARD_DATA.find(p => p.id === propertyId);
     const state = propertyStates[propertyId];
@@ -934,6 +953,20 @@ export const GameManager: React.FC<GameManagerProps> = ({ initialState, onReset,
         setPlayers(prev => prev.map(p => p.id === playerId ? { ...p, isJailed: false, jailTurns: 0 } : p));
         setMessage(`${player.name} paid ₹200 bail and is free!`);
       }
+      return;
+    }
+
+    if (action === 'SELL_BAIL_CARD') {
+      const buyer = players.find(p => p.id === recipientId);
+      if (!buyer || !price || player.getOutOfJailFreeCards.length === 0) return;
+      addNotification(recipientId, {
+        appId: 'assets',
+        title: 'Bail Card Offer',
+        message: `${player.name} wants to sell a bail card to you for ₹${price}.`,
+        type: 'payment',
+        data: { amount: -price, recipientId: playerId, bailCard: true }
+      });
+      setMessage(`Offer for a bail card sent to ${buyer.name}.`);
       return;
     }
 
@@ -990,14 +1023,15 @@ export const GameManager: React.FC<GameManagerProps> = ({ initialState, onReset,
           }));
           setMessage(`${player.name} sold ${prop.name} to the Bank.`);
         } else {
-          // Selling to another player -> Send notification
+          // Selling to another player -> Send notification, at the price the seller asked for
+          const askingPrice = price || prop.price || 0;
           addNotification(recipientId, {
             appId: 'assets',
             title: 'Property Offer',
-            message: `${player.name} wants to sell ${prop.name} to you for ₹${prop.price}.`,
+            message: `${player.name} wants to sell ${prop.name} to you for ₹${askingPrice}.`,
             type: 'payment',
             data: { 
-              amount: -(prop.price || 0), 
+              amount: -askingPrice, 
               recipientId: playerId, 
               propertyId: propertyId 
             }
@@ -1223,11 +1257,11 @@ export const GameManager: React.FC<GameManagerProps> = ({ initialState, onReset,
                   players={players}
                   notifications={notifications[activeDevice] || []}
                   propertyStates={propertyStates}
-                  onUpdateMoney={(amt, rec, propId) => handleUpdateMoney(activeDevice, amt, rec, propId)}
+                  onUpdateMoney={(amt, rec, propId, isBailCard) => handleUpdateMoney(activeDevice, amt, rec, propId, isBailCard)}
                   onDeclareBankruptcy={(surrenderToId) => handleDeclareBankruptcyRequest(activeDevice, surrenderToId)}
                   onTransferProperty={(propId, toId) => handleTransferProperty(propId, activeDevice, toId)}
                   onClearNotification={(id) => clearNotification(activeDevice, id)}
-                  onAssetAction={(action, propId, level, recipientId) => handleAssetAction(activeDevice, action, propId, level, recipientId)}
+                  onAssetAction={(action, propId, level, recipientId, price) => handleAssetAction(activeDevice, action, propId, level, recipientId, price)}
                 />
               )}
             </motion.div>

@@ -28,11 +28,11 @@ interface PhoneProps {
   players: Player[];
   notifications: GameNotification[];
   propertyStates: Record<string, PropertyState>;
-  onUpdateMoney: (amount: number, recipientId: string, propertyId?: string) => boolean;
+  onUpdateMoney: (amount: number, recipientId: string, propertyId?: string, isBailCard?: boolean) => boolean;
   onDeclareBankruptcy: (surrenderToId: string) => void;
   onTransferProperty: (propertyId: string, toId: string) => void;
   onClearNotification: (id: string) => void;
-  onAssetAction: (action: 'BUY_BUILDING' | 'SELL_BUILDING' | 'MORTGAGE' | 'UNMORTGAGE' | 'SELL_PROPERTY' | 'USE_BAIL_CARD' | 'PAY_JAIL_BAIL', propertyId: string, level?: number, recipientId?: string) => void;
+  onAssetAction: (action: 'BUY_BUILDING' | 'SELL_BUILDING' | 'MORTGAGE' | 'UNMORTGAGE' | 'SELL_PROPERTY' | 'USE_BAIL_CARD' | 'PAY_JAIL_BAIL' | 'SELL_BAIL_CARD', propertyId: string, level?: number, recipientId?: string, price?: number) => void;
 }
 
 type AppId = 'home' | 'tnpay' | 'assets' | 'jail' | 'about' | 'contacts' | 'bankruptcy';
@@ -47,12 +47,13 @@ export const Phone = ({ player, players, notifications, propertyStates, onUpdate
   const [showPinEntry, setShowPinEntry] = useState(false);
   const [pinError, setPinError] = useState(false);
   const [tnpayError, setTnpayError] = useState<string | null>(null);
-  const [pendingTransaction, setPendingTransaction] = useState<{ amount: number, recipientId: string, propertyId?: string } | null>(null);
+  const [pendingTransaction, setPendingTransaction] = useState<{ amount: number, recipientId: string, propertyId?: string, isBailCard?: boolean } | null>(null);
   const [pendingAssetAction, setPendingAssetAction] = useState<{ 
-    action: 'BUY_BUILDING' | 'SELL_BUILDING' | 'MORTGAGE' | 'UNMORTGAGE' | 'SELL_PROPERTY' | 'USE_BAIL_CARD' | 'PAY_JAIL_BAIL', 
+    action: 'BUY_BUILDING' | 'SELL_BUILDING' | 'MORTGAGE' | 'UNMORTGAGE' | 'SELL_PROPERTY' | 'USE_BAIL_CARD' | 'PAY_JAIL_BAIL' | 'SELL_BAIL_CARD', 
     propertyId: string, 
     level?: number,
-    recipientId?: string
+    recipientId?: string,
+    price?: number
   } | null>(null);
   const [pendingProperty, setPendingProperty] = useState<string | null>(null);
   const [pendingBankruptcy, setPendingBankruptcy] = useState<{ recipientId: string } | null>(null);
@@ -120,9 +121,17 @@ export const Phone = ({ player, players, notifications, propertyStates, onUpdate
 
   const handleAcceptNotification = (notif: GameNotification) => {
     if (notif.type === 'payment') {
-      if (notif.appId === 'assets' && notif.data?.propertyId) {
+      if (notif.appId === 'assets' && notif.data?.bailCard) {
+        setPendingTransaction({
+          amount: -Math.abs(notif.data.amount || 0),
+          recipientId: notif.data.recipientId || 'bank',
+          isBailCard: true
+        });
+        setActiveNotificationId(notif.id);
+        setShowPinEntry(true);
+      } else if (notif.appId === 'assets' && notif.data?.propertyId) {
         setPendingTransaction({ 
-          amount: -(notif.data.amount || 0), 
+          amount: -Math.abs(notif.data.amount || 0), 
           recipientId: notif.data.recipientId || 'bank',
           propertyId: notif.data.propertyId
         });
@@ -172,7 +181,7 @@ export const Phone = ({ player, players, notifications, propertyStates, onUpdate
   const confirmTransaction = () => {
     if (pinInput === player.pin) {
       if (pendingTransaction) {
-        const success = onUpdateMoney(pendingTransaction.amount, pendingTransaction.recipientId, pendingTransaction.propertyId);
+        const success = onUpdateMoney(pendingTransaction.amount, pendingTransaction.recipientId, pendingTransaction.propertyId, pendingTransaction.isBailCard);
         if (success) {
           // Clear active notification if it exists
           if (activeNotificationId) {
@@ -202,7 +211,7 @@ export const Phone = ({ player, players, notifications, propertyStates, onUpdate
           }, 3000);
         }
       } else if (pendingAssetAction) {
-        onAssetAction(pendingAssetAction.action, pendingAssetAction.propertyId, pendingAssetAction.level, pendingAssetAction.recipientId);
+        onAssetAction(pendingAssetAction.action, pendingAssetAction.propertyId, pendingAssetAction.level, pendingAssetAction.recipientId, pendingAssetAction.price);
         setPendingAssetAction(null);
         setPinInput('');
         setShowPinEntry(false);
@@ -231,6 +240,46 @@ export const Phone = ({ player, players, notifications, propertyStates, onUpdate
 
   const [selectedAssetId, setSelectedAssetId] = useState<string | null>(null);
   const [showSellSelect, setShowSellSelect] = useState(false);
+  const [sellPrice, setSellPrice] = useState('');
+
+  // Price box and list of players, shared by property and bail card sales
+  const renderPlayerBuyers = (action: 'SELL_PROPERTY' | 'SELL_BAIL_CARD', propertyId: string) => {
+    const price = Number(sellPrice);
+    return (
+      <>
+        <label className="flex items-center justify-between gap-3 p-3 bg-white border border-red-200 rounded-xl">
+          <span className="text-xs font-bold whitespace-nowrap">Price ₹</span>
+          <input
+            type="text"
+            inputMode="numeric"
+            maxLength={5}
+            value={sellPrice}
+            onChange={(e) => setSellPrice(e.target.value.replace(/\D/g, ''))}
+            placeholder="0"
+            className="w-0 flex-1 min-w-0 text-right text-sm font-mono font-bold border-b-2 border-red-200 focus:border-red-600 focus:outline-none"
+          />
+        </label>
+        {otherPlayers.filter(p => !p.isBankrupt).map(p => (
+          <button
+            key={p.id}
+            disabled={price <= 0}
+            onClick={() => {
+              setPendingAssetAction({ action, propertyId, recipientId: p.id, price });
+              setShowPinEntry(true);
+              setShowSellSelect(false);
+            }}
+            className="flex items-center justify-between p-3 bg-white border border-red-200 rounded-xl hover:bg-red-100 transition-colors disabled:opacity-40"
+          >
+            <div className="flex items-center gap-2">
+              <div className="w-4 h-4 rounded-full" style={{ backgroundColor: p.token.color }} />
+              <span className="text-xs font-bold">{p.name}</span>
+            </div>
+            <span className="text-[10px] font-mono font-bold text-red-600">₹{price}</span>
+          </button>
+        ))}
+      </>
+    );
+  };
 
   const renderApp = () => {
     if (showPinEntry) {
@@ -242,13 +291,14 @@ export const Phone = ({ player, players, notifications, propertyStates, onUpdate
             {pendingTransaction ? (
               <>
                 Confirm transaction of ₹{Math.abs(pendingTransaction.amount)} 
-                {recipientId === 'all' ? ` each (Total: ₹${Math.abs(pendingTransaction.amount) * otherPlayers.length})` : ''} 
-                to {recipientId === 'bank' ? 'Bank' : recipientId === 'all' ? 'All Contacts' : players.find(p => p.id === recipientId)?.name}
+                {pendingTransaction.recipientId === 'all' ? ` each (Total: ₹${Math.abs(pendingTransaction.amount) * otherPlayers.length})` : ''}
+                {' '}to {pendingTransaction.recipientId === 'bank' ? 'Bank' : pendingTransaction.recipientId === 'all' ? 'All Contacts' : players.find(p => p.id === pendingTransaction.recipientId)?.name}
               </>
             ) : pendingAssetAction ? (
               <>
-                Authorize {pendingAssetAction.action.replace('_', ' ')}: {BOARD_DATA.find(p => p.id === pendingAssetAction.propertyId)?.name} 
+                Authorize {pendingAssetAction.action === 'SELL_BAIL_CARD' ? 'SELL: Bail Card' : `${pendingAssetAction.action.replace('_', ' ')}: ${BOARD_DATA.find(p => p.id === pendingAssetAction.propertyId)?.name}`}
                 {pendingAssetAction.recipientId ? ` to ${pendingAssetAction.recipientId === 'bank' ? 'Bank' : players.find(p => p.id === pendingAssetAction.recipientId)?.name}` : ''}
+                {pendingAssetAction.price ? ` for ₹${pendingAssetAction.price}` : ''}
               </>
             ) : (
               <>
@@ -418,6 +468,30 @@ export const Phone = ({ player, players, notifications, propertyStates, onUpdate
       case 'assets':
         const selectedAsset = selectedAssetId ? BOARD_DATA.find(p => p.id === selectedAssetId) : null;
         const selectedAssetState = selectedAssetId ? propertyStates[selectedAssetId] : null;
+        const bailCardCount = player.getOutOfJailFreeCards.length;
+
+        if (selectedAssetId === 'bail_card' && bailCardCount > 0) {
+          return (
+            <div className="flex flex-col h-full bg-slate-50 p-4 overflow-y-auto">
+              <div className="flex items-center gap-2 mb-6">
+                <button onClick={() => setSelectedAssetId(null)} className="p-2 hover:bg-black/5 rounded-full">
+                  <ArrowLeft size={20} />
+                </button>
+                <h2 className="font-bold text-indigo-900">Sell Bail Card</h2>
+              </div>
+              <div className="bg-white rounded-2xl p-6 shadow-sm border border-indigo-100 mb-6">
+                <h3 className="text-2xl font-serif italic font-bold text-center mb-1">Bail Card</h3>
+                <p className="text-[10px] opacity-40 uppercase tracking-[0.2em] text-center mb-6">You have {bailCardCount}</p>
+                <div className="p-4 bg-red-50 rounded-2xl border border-red-100 space-y-3">
+                  <p className="text-[10px] font-bold uppercase tracking-widest text-red-600">Select Buyer</p>
+                  <div className="grid grid-cols-1 gap-2">
+                    {renderPlayerBuyers('SELL_BAIL_CARD', '')}
+                  </div>
+                </div>
+              </div>
+            </div>
+          );
+        }
 
         if (selectedAsset && selectedAssetState) {
           const colorGroup = selectedAsset.color ? BOARD_DATA.filter(s => s.color === selectedAsset.color) : [selectedAsset];
@@ -527,7 +601,7 @@ export const Phone = ({ player, players, notifications, propertyStates, onUpdate
                     )}
                     <button
                       disabled={groupHasBuildings}
-                      onClick={() => setShowSellSelect(true)}
+                      onClick={() => { setSellPrice(String(selectedAsset.price || '')); setShowSellSelect(true); }}
                       className="flex items-center justify-center gap-2 py-3 rounded-xl border-2 border-red-600 text-red-600 font-bold text-xs disabled:opacity-30"
                     >
                       <Trash2 size={14} />
@@ -562,23 +636,7 @@ export const Phone = ({ player, players, notifications, propertyStates, onUpdate
                             </div>
                             <span className="text-[10px] font-mono font-bold text-red-600">₹{selectedAsset.price}</span>
                           </button>
-                          {otherPlayers.map(p => (
-                            <button 
-                              key={p.id}
-                              onClick={() => {
-                                setPendingAssetAction({ action: 'SELL_PROPERTY', propertyId: selectedAsset.id, recipientId: p.id });
-                                setShowPinEntry(true);
-                                setShowSellSelect(false);
-                              }}
-                              className="flex items-center justify-between p-3 bg-white border border-red-200 rounded-xl hover:bg-red-100 transition-colors"
-                            >
-                              <div className="flex items-center gap-2">
-                                <div className="w-4 h-4 rounded-full" style={{ backgroundColor: p.token.color }} />
-                                <span className="text-xs font-bold">{p.name}</span>
-                              </div>
-                              <span className="text-[10px] font-mono font-bold text-red-600">₹{selectedAsset.price}</span>
-                            </button>
-                          ))}
+                          {renderPlayerBuyers('SELL_PROPERTY', selectedAsset.id)}
                         </div>
                       </motion.div>
                     )}
@@ -630,7 +688,22 @@ export const Phone = ({ player, players, notifications, propertyStates, onUpdate
                 </button>
               )}
 
-              {playerProperties.length === 0 && !isOnUnownedProperty ? (
+              {bailCardCount > 0 && (
+                <button
+                  disabled={player.isBankrupt}
+                  onClick={() => { setSellPrice(''); setSelectedAssetId('bail_card'); }}
+                  className="w-full bg-white border border-slate-200 rounded-xl p-3 shadow-sm flex items-center gap-3 hover:border-indigo-600 transition-colors"
+                >
+                  <div className="w-2 h-10 rounded-full bg-slate-800" />
+                  <div className="flex-1 text-left">
+                    <p className="text-xs font-bold leading-none">Bail Card</p>
+                    <p className="text-[10px] opacity-50 uppercase mt-1">Sell to a player</p>
+                  </div>
+                  <p className="text-[10px] font-mono font-bold">Qty: {bailCardCount}</p>
+                </button>
+              )}
+
+              {playerProperties.length === 0 && !isOnUnownedProperty && bailCardCount === 0 ? (
                 <div className="h-full flex flex-col items-center justify-center opacity-20 text-center p-8">
                   <Building2 size={48} className="mb-4" />
                   <p className="text-sm font-bold uppercase tracking-widest">No properties owned yet</p>
