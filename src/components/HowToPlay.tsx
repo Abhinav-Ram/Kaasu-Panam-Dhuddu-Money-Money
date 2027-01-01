@@ -29,7 +29,7 @@ export const HowToPlay: React.FC = () => {
             <h3 className="text-xl font-bold uppercase tracking-widest">Your Turn</h3>
           </div>
           <ul className="text-sm leading-relaxed text-slate-600 space-y-2 list-disc ml-4">
-            <li>Roll the dice (Uruttu!) to move your token around Chennai.</li>
+            <li>Roll the dice (Uruttu!) to move your token around Tamil Nadu.</li>
             <li>Land on unowned property? Buy it to build your empire.</li>
             <li>Land on someone else's? Pay rent immediately via TNPay.</li>
             <li>Roll doubles? Move again! But 3 doubles in a row sends you to Jail.</li>
@@ -42,7 +42,7 @@ export const HowToPlay: React.FC = () => {
             <h3 className="text-xl font-bold uppercase tracking-widest">Building BHKs</h3>
           </div>
           <p className="text-sm leading-relaxed text-slate-600">
-            Once you own all properties of a color set (a Monopoly), you can build BHKs (Houses). 
+            Once you own all properties of a color set, you can build BHKs (Houses). 
             4 BHKs can be upgraded to a Villa (Hotel). Rent increases exponentially with each BHK!
           </p>
         </section>

@@ -111,9 +111,9 @@ export const RailwayCard = ({ property }: { property: Property }) => {
         </div>
         <div className="flex-1 flex flex-col gap-2 text-xs font-mono">
           <div className="flex justify-between"><span>Rent</span><span>₹25</span></div>
-          <div className="flex justify-between"><span>If 2 R.R. owned</span><span>₹50</span></div>
-          <div className="flex justify-between"><span>If 3 R.R. owned</span><span>₹100</span></div>
-          <div className="flex justify-between"><span>If 4 R.R. owned</span><span>₹200</span></div>
+          <div className="flex justify-between"><span>If 2 railways owned</span><span>₹50</span></div>
+          <div className="flex justify-between"><span>If 3 railways owned</span><span>₹100</span></div>
+          <div className="flex justify-between"><span>If 4 railways owned</span><span>₹200</span></div>
         </div>
         <div className="mt-auto pt-4 border-t border-black text-center text-[10px] font-mono font-bold">
           PURCHASE PRICE: ₹{property.price}

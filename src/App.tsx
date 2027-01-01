@@ -105,7 +105,7 @@ export default function App() {
   const scenarios: Record<string, SaveData> = {
     unowned: createScenario({
       players: [
-        { ...MOCK_PLAYERS[0], position: 0, money: 1500, properties: [] },
+        { ...MOCK_PLAYERS[0], position: 1, money: 1500, properties: [] },
         { ...MOCK_PLAYERS[1], position: 0, money: 1500, properties: [] }
       ],
       bankCash: 20580 - 3000,
@@ -114,16 +114,16 @@ export default function App() {
           id: 'test1',
           appId: 'assets',
           title: 'Real Estate Opportunity',
-          message: 'Buy Marina Beach for ₹60?',
+          message: 'Buy Dhanushkodi for ₹60?',
           type: 'payment',
-          data: { amount: 60, recipientId: 'bank', propertyId: 'marina' },
+          data: { amount: 60, recipientId: 'bank', propertyId: 'dhanushkodi' },
           timestamp: Date.now()
         }]
       }
     }),
     rent: createScenario({
       players: [
-        { ...MOCK_PLAYERS[0], position: 1, money: 1500, properties: ['marina'] },
+        { ...MOCK_PLAYERS[0], position: 1, money: 1500, properties: ['dhanushkodi'] },
         { ...MOCK_PLAYERS[1], position: 1, money: 1500, properties: [] }
       ],
       currentPlayerIndex: 1,
@@ -133,7 +133,7 @@ export default function App() {
           id: 'test2',
           appId: 'tnpay',
           title: 'PAY RENT NOW!',
-          message: 'Rent for Marina Beach to Arun: ₹2',
+          message: 'Rent for Dhanushkodi to Arun: ₹2',
           type: 'payment',
           data: { amount: 2, recipientId: 'p1' },
           timestamp: Date.now()
@@ -508,7 +508,7 @@ export default function App() {
                 </div>
                 <div className="p-6 border border-black/10 bg-slate-50 space-y-4">
                   <h3 className="font-bold uppercase tracking-widest text-xs">Scenario 4: Taxes & Tips</h3>
-                  <p className="text-xs opacity-60">Player lands on Income Tax or Luxury Tax. Notification sent.</p>
+                  <p className="text-xs opacity-60">Player lands on GST or TIPS. Notification sent.</p>
                   <button 
                     onClick={() => loadScenario('taxes')}
                     className="px-4 py-2 bg-black text-white text-[10px] font-bold uppercase tracking-widest"

@@ -343,7 +343,7 @@ export const GameManager: React.FC<GameManagerProps> = ({ initialState, onReset,
       setBankCash(prev => prev - 200);
       addNotification(player.id, {
         appId: 'tnpay',
-        title: 'TN State Bank',
+        title: 'Tamil Nadu State Bank',
         message: 'Salary Credited: ₹200 for passing Vaanga!',
         type: 'info'
       });

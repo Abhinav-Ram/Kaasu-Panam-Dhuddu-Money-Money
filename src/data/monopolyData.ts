@@ -285,8 +285,8 @@ export const CHANCE_CARDS: Card[] = [
   { text: "Train number 12635: Vaigai Express, arriving! Catch it to go to 'Vaanga' and collect ₹200.", action: "MOVE_TO_GO" },
   { text: "Stop wearing those same five T-shirts forever. Go to Tiruppur. And collect ₹200 if you cross Vaanga.", action: "MOVE_TO(tiruppur)" },
   { text: "A spiritual dance indeed! Go to Chidambaram and collect ₹200 if you cross Vaanga.", action: "MOVE_TO(chidambaram)" },
-  { text: "Water or electricity? Anyway, you go to the nearest utility. You can buy it from the bank, but please pay rent if someone already owns them. Rent = your dice amount x 10", action: "MOVE_TO_NEAREST_UTILITY" },
-  { text: "Fast! Catch the nearest railway station! You can buy it from the bank, but please pay rent if someone already owns them. Rent = ordinary rent x 2", action: "MOVE_TO_NEAREST_RAILWAY" },
+  { text: "Water or electricity? Anyway, you go to the nearest utility. You can buy it from the bank, but please pay rent if someone already owns it. Rent = your dice amount x 10", action: "MOVE_TO_NEAREST_UTILITY" },
+  { text: "Fast! Catch the nearest railway station! You can buy it from the bank, but please pay rent if someone already owns it. Rent = ordinary rent x 2", action: "MOVE_TO_NEAREST_RAILWAY" },
   { text: "Sorry, Namma Ooru Minsaara Vaariyam (NOMV) overcalculated your units. Collect ₹50 refund from the bank.", action: "COLLECT(50)" },
   { text: "You got a free bail card! You can have it, and use it when you go to jail. Or sell it!", action: "GET_OUT_OF_JAIL_FREE" },
   { text: "The infamous 'inconvenient today for a better tomorrow' CMRL sign pushes you back! Go back 3 spaces.", action: "MOVE_BACK(3)" },
@@ -300,7 +300,7 @@ export const CHANCE_CARDS: Card[] = [
 
 export const COMMUNITY_CHEST_CARDS: Card[] = [
   { text: "Train number 12635: Vaigai Express, arriving! Catch it to go to 'Vaanga' and collect ₹200.", action: "MOVE_TO_GO" },
-  { text: "Oops! State Bank of Tamil Nadu made a mistake. But hey, you can collect ₹200 from the bank.", action: "COLLECT(200)" },
+  { text: "Oops! Tamil Nadu State Bank made a mistake. But hey, you can collect ₹200 from the bank.", action: "COLLECT(200)" },
   { text: "Healthcare, healthcare, healthcare.... you can't avoid. Pay ₹50 to the bank, please.", action: "PAY(50)" },
   { text: "Namma Ooru Paper Limited (NOPL) shares sold *rocket emojis*! Collect ₹50 from the bank.", action: "COLLECT(50)" },
   { text: "You got a free bail card! You can have it, and use it when you go to jail. Or sell it!", action: "GET_OUT_OF_JAIL_FREE" },

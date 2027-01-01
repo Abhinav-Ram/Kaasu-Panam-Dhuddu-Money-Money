@@ -435,7 +435,7 @@ export const Phone = ({ player, players, notifications, propertyStates, onUpdate
               <div className="bg-white border border-slate-200 rounded-xl p-3 shadow-sm flex items-center gap-3">
                 <div className="w-10 h-10 bg-black text-white rounded-full flex items-center justify-center text-xl">🏦</div>
                 <div className="flex-1">
-                  <p className="text-sm font-bold">TN State Bank</p>
+                  <p className="text-sm font-bold">Tamil Nadu State Bank</p>
                   <p className="text-[10px] opacity-50 uppercase">Central Banking</p>
                 </div>
                 <button 
@@ -632,7 +632,7 @@ export const Phone = ({ player, players, notifications, propertyStates, onUpdate
                           >
                             <div className="flex items-center gap-2">
                               <Landmark size={14} className="text-red-600" />
-                              <span className="text-xs font-bold">TN State Bank</span>
+                              <span className="text-xs font-bold">Tamil Nadu State Bank</span>
                             </div>
                             <span className="text-[10px] font-mono font-bold text-red-600">₹{selectedAsset.price}</span>
                           </button>

@@ -2,6 +2,8 @@
 
 A digital version of a Monopoly-themed game set in **Tamil Nadu**, featuring local landmarks, railway stations, and utilities. This is a fan project, not affiliated with or endorsed by Hasbro.
 
+**▶️ [Play it here](https://abhinav-ram.github.io/Kaasu-Panam-Dhuddu-Money-Money/)**
+
 ## 🚀 Features
 
 - **Tamil Nadu Theme**: Properties like Marina Beach, Boat Club, Kancheepuram, and Thanjavur.
