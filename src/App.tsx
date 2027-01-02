@@ -5,7 +5,7 @@ import GameManager from './components/GameManager';
 import { Phone } from './components/Phone';
 import { Bank } from './components/Bank';
 import { TOKENS } from './components/Tokens';
-import { LayoutGrid, Sparkles, Smartphone, Landmark, RotateCcw, HelpCircle, ShieldAlert } from 'lucide-react';
+import { LayoutGrid, Sparkles, Smartphone, Landmark, RotateCcw, HelpCircle, ShieldAlert, Github } from 'lucide-react';
 import { Player, GameStatus, GameNotification, SaveData, PropertyState } from './types';
 import { convertExportToSaveData } from './utils/saveUtils';
 import { motion, AnimatePresence } from 'motion/react';
@@ -582,9 +582,21 @@ export default function App() {
         )}
       </main>
 
-      <footer className="max-w-7xl mx-auto mt-24 pt-8 border-t border-[#141414] opacity-40 text-[10px] uppercase tracking-widest flex justify-between">
+      <footer className="max-w-7xl mx-auto mt-24 pt-8 border-t border-[#141414] opacity-40 text-[10px] uppercase tracking-widest flex justify-between items-center">
         <div>Kaasu, Panam, Dhuddu, Money Money!</div>
-        <div>&copy; {new Date().getFullYear()} Abhinav Ramalingam</div>
+        <div className="flex items-center gap-3">
+          <span>&copy; {new Date().getFullYear()} Abhinav Ramalingam</span>
+          <a
+            href="https://github.com/Abhinav-Ram/Kaasu-Panam-Dhuddu-Money-Money"
+            target="_blank"
+            rel="noopener noreferrer"
+            title="View code on GitHub"
+            aria-label="View code on GitHub"
+            className="hover:scale-110 transition-transform"
+          >
+            <Github size={18} />
+          </a>
+        </div>
       </footer>
     </div>
   );
