@@ -624,10 +624,9 @@ export const GameManager: React.FC<GameManagerProps> = ({ initialState, onReset,
 
     const player = updatedPlayers[pIdx];
 
-    // Check if player has enough money for voluntary payments
-    // Buying a property (propertyId exists) or a bail card is voluntary
-    const isVoluntary = !!propertyId || isBailCard;
-    if (isVoluntary && amount < 0 && player.money < absAmount) {
+    // No payment may take the balance below zero
+    const payeeCount = recipientId === 'all' ? updatedPlayers.filter(p => !p.isBankrupt && p.id !== playerId).length : 1;
+    if (amount < 0 && player.money < absAmount * payeeCount) {
       return false;
     }
 
@@ -713,13 +712,6 @@ export const GameManager: React.FC<GameManagerProps> = ({ initialState, onReset,
     setPlayers(updatedPlayers);
     setBankCash(updatedBankCash);
     setPropertyStates(updatedPropertyStates);
-
-    // 4. Auto-bankrupt check: If money is < 0 and they have no properties to liquidate
-    if (updatedPlayers[pIdx].money < 0 && updatedPlayers[pIdx].properties.length === 0) {
-      setTimeout(() => {
-        handleDeclareBankruptcyRequest(playerId, recipientId === 'all' ? 'bank' : recipientId);
-      }, 1000);
-    }
 
     return true;
   };

@@ -89,6 +89,16 @@ export const Phone = ({ player, players, notifications, propertyStates, onUpdate
   const playerProperties = BOARD_DATA.filter(p => player.properties.includes(p.id));
   const otherPlayers = players.filter(p => p.id !== player.id);
 
+  // What a payment really costs: "All Contacts" pays the amount to every active player
+  const getTotalCost = (amount: number, toId: string = 'bank') =>
+    Math.abs(amount) * (toId === 'all' ? otherPlayers.filter(p => !p.isBankrupt).length : 1);
+
+  // The message to show if the player can't afford a payment, or null if they can
+  const getFundsError = (amount: number, toId?: string) => {
+    const cost = getTotalCost(amount, toId);
+    return player.money < cost ? `Insufficient funds! You need ₹${cost} but only have ₹${player.money}.` : null;
+  };
+
   // Handle notification clicks
   const handleNotificationClick = (notif: GameNotification) => {
     if (notif.type !== 'payment') {
@@ -121,6 +131,7 @@ export const Phone = ({ player, players, notifications, propertyStates, onUpdate
 
   const handleAcceptNotification = (notif: GameNotification) => {
     if (notif.type === 'payment') {
+      if (getFundsError(notif.data?.amount || 0, notif.data?.recipientId)) return;
       if (notif.appId === 'assets' && notif.data?.bailCard) {
         setPendingTransaction({
           amount: -Math.abs(notif.data.amount || 0),
@@ -160,14 +171,16 @@ export const Phone = ({ player, players, notifications, propertyStates, onUpdate
     if (isNaN(amount) || amount <= 0) return;
 
     // Check funds before showing PIN entry
-    if (player.money < amount) {
-      setTnpayError(`Insufficient funds! You need ₹${amount} but only have ₹${player.money}.`);
+    const fundsError = getFundsError(amount, recipientId);
+    if (fundsError) {
+      setTnpayError(fundsError);
       setTimeout(() => setTnpayError(null), 8000);
       return;
     }
 
     setTnpayError(null);
     setPendingTransaction({ amount: -amount, recipientId });
+    setActiveNotificationId(null); // A general payment never settles a rent or fine
     setPendingBankruptcy(null);
     setShowPinEntry(true);
   };
@@ -202,13 +215,12 @@ export const Phone = ({ player, players, notifications, propertyStates, onUpdate
           setAmountInput('');
           setPinError(false);
         } else {
-          setPinError(true);
+          // The PIN was right but the payment was refused (e.g. the seller sold it already, which shows an alert)
+          setPendingTransaction(null);
+          setActiveNotificationId(null);
           setPinInput('');
-          setTnpayError("Transaction Failed: Insufficient liquid cash! Liquidate assets first.");
-          setTimeout(() => {
-            setPinError(false);
-            setTnpayError(null);
-          }, 3000);
+          setShowPinEntry(false);
+          setPinError(false);
         }
       } else if (pendingAssetAction) {
         onAssetAction(pendingAssetAction.action, pendingAssetAction.propertyId, pendingAssetAction.level, pendingAssetAction.recipientId, pendingAssetAction.price);
@@ -291,7 +303,7 @@ export const Phone = ({ player, players, notifications, propertyStates, onUpdate
             {pendingTransaction ? (
               <>
                 Confirm transaction of ₹{Math.abs(pendingTransaction.amount)} 
-                {pendingTransaction.recipientId === 'all' ? ` each (Total: ₹${Math.abs(pendingTransaction.amount) * otherPlayers.length})` : ''}
+                {pendingTransaction.recipientId === 'all' ? ` each (Total: ₹${getTotalCost(pendingTransaction.amount, 'all')})` : ''}
                 {' '}to {pendingTransaction.recipientId === 'bank' ? 'Bank' : pendingTransaction.recipientId === 'all' ? 'All Contacts' : players.find(p => p.id === pendingTransaction.recipientId)?.name}
               </>
             ) : pendingAssetAction ? (
@@ -665,6 +677,7 @@ export const Phone = ({ player, players, notifications, propertyStates, onUpdate
               {/* Current Location Opportunity (Unowned) */}
               {isOnUnownedProperty && (
                 <button 
+                  disabled={!!getFundsError(currentSpace.price || 0)}
                   onClick={() => {
                     setPendingTransaction({ 
                       amount: -(currentSpace.price || 0), 
@@ -673,7 +686,7 @@ export const Phone = ({ player, players, notifications, propertyStates, onUpdate
                     });
                     setShowPinEntry(true);
                   }}
-                  className="w-full bg-indigo-600 text-white rounded-xl p-3 shadow-lg flex items-center gap-3 hover:bg-indigo-700 transition-colors group relative overflow-hidden"
+                  className="w-full bg-indigo-600 text-white rounded-xl p-3 shadow-lg flex items-center gap-3 hover:bg-indigo-700 transition-colors group relative overflow-hidden disabled:bg-slate-500 disabled:cursor-not-allowed"
                 >
                   <div className="absolute inset-0 bg-white/10 translate-x-[-100%] group-hover:translate-x-[100%] transition-transform duration-1000" />
                   <div className="w-10 h-10 bg-white/20 rounded-lg flex items-center justify-center shrink-0">
@@ -683,6 +696,9 @@ export const Phone = ({ player, players, notifications, propertyStates, onUpdate
                     <p className="text-[8px] font-bold uppercase tracking-widest opacity-60">Current Location: Unowned</p>
                     <p className="text-xs font-bold leading-tight">{currentSpace.name}</p>
                     <p className="text-[10px] font-mono font-bold mt-1">₹{currentSpace.price}</p>
+                    {getFundsError(currentSpace.price || 0) && (
+                      <p className="text-[10px] font-bold leading-tight mt-1">⚠️ {getFundsError(currentSpace.price || 0)}</p>
+                    )}
                   </div>
                   <div className="px-3 py-1 bg-white text-indigo-600 rounded-lg text-[10px] font-black uppercase">Buy</div>
                 </button>
@@ -927,9 +943,12 @@ export const Phone = ({ player, players, notifications, propertyStates, onUpdate
               <AppIcon id="about" icon={<Info className="text-slate-600" />} label="About" disabled={hasMandatoryPayment} />
               
               <AppIcon id="assets" icon={<Building2 className="text-indigo-600" />} label="Assets" />
-              <AppIcon id="tnpay" icon={<Wallet className="text-emerald-600" />} label="TNPay" />
+              <AppIcon id="tnpay" icon={<Wallet className="text-emerald-600" />} label="TNPay" onClick={() => {
+                setIsLockedTransaction(false); // The Bankrupt app may have locked the recipient
+                setActiveApp('tnpay');
+              }} />
               <AppIcon id="bankruptcy" icon={<Trash2 className="text-red-600" />} label="Bankrupt" onClick={() => { 
-                const paymentNotif = notifications.find(n => n.type === 'payment');
+                const paymentNotif = notifications.find(n => n.type === 'payment' && n.appId !== 'assets'); // A debt, not an offer
                 if (paymentNotif) {
                   setRecipientId(paymentNotif.data?.recipientId || 'bank');
                   setActiveNotificationId(paymentNotif.id);
@@ -1037,11 +1056,16 @@ export const Phone = ({ player, players, notifications, propertyStates, onUpdate
                           </div>
                         </div>
 
+                        {notif.type === 'payment' && getFundsError(notif.data?.amount || 0, notif.data?.recipientId) && (
+                          <p className="text-red-400 text-xs font-bold leading-tight">⚠️ {getFundsError(notif.data?.amount || 0, notif.data?.recipientId)}</p>
+                        )}
+
                         <div className="flex gap-2">
                           {notif.appId === 'tnpay' && notif.type === 'payment' ? (
                             <button 
+                              disabled={!!getFundsError(notif.data?.amount || 0, notif.data?.recipientId)}
                               onClick={() => handleAcceptNotification(notif)}
-                              className="w-full py-3 bg-emerald-600 text-white rounded-xl text-[10px] font-bold uppercase hover:bg-emerald-700 transition-colors"
+                              className="w-full py-3 bg-emerald-600 text-white rounded-xl text-[10px] font-bold uppercase hover:bg-emerald-700 transition-colors disabled:opacity-30 disabled:cursor-not-allowed"
                             >
                               Accept
                             </button>
@@ -1054,8 +1078,9 @@ export const Phone = ({ player, players, notifications, propertyStates, onUpdate
                                 Deny
                               </button>
                               <button 
+                                disabled={!!getFundsError(notif.data?.amount || 0, notif.data?.recipientId)}
                                 onClick={() => handleAcceptNotification(notif)}
-                                className="flex-1 py-3 bg-emerald-600 text-white rounded-xl text-[10px] font-bold uppercase hover:bg-emerald-700 transition-colors"
+                                className="flex-1 py-3 bg-emerald-600 text-white rounded-xl text-[10px] font-bold uppercase hover:bg-emerald-700 transition-colors disabled:opacity-30 disabled:cursor-not-allowed"
                               >
                                 Accept
                               </button>
@@ -1068,12 +1093,15 @@ export const Phone = ({ player, players, notifications, propertyStates, onUpdate
                               >
                                 Dismiss
                               </button>
-                              <button 
-                                onClick={() => handleAcceptNotification(notif)}
-                                className="flex-1 py-3 bg-emerald-600 text-white rounded-xl text-[10px] font-bold uppercase hover:bg-emerald-700 transition-colors"
-                              >
-                                Open App
-                              </button>
+                              {/* Money received needs no action, so there's no app to open */}
+                              {notif.appId !== 'tnpay' && (
+                                <button 
+                                  onClick={() => handleAcceptNotification(notif)}
+                                  className="flex-1 py-3 bg-emerald-600 text-white rounded-xl text-[10px] font-bold uppercase hover:bg-emerald-700 transition-colors"
+                                >
+                                  Open App
+                                </button>
+                              )}
                             </>
                           )}
                         </div>
